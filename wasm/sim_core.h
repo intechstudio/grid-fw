@@ -102,8 +102,11 @@ EMSCRIPTEN_KEEPALIVE uint32_t grid_sim_get_element_led_rgb_packed(uint8_t elemen
 
 // Pointer to the LCD's live RGB888 framebuffer
 // (GRID_SIM_LCD_WIDTH * GRID_SIM_LCD_HEIGHT * GRID_SIM_LCD_BYTES_PER_PIXEL
-// bytes, row-major). Valid for the lifetime of the simulation; read it via
-// HEAPU8 from JS after each grid_sim_tick().
+// bytes, column-major - pixel (x, y) is at index (x * GRID_SIM_LCD_HEIGHT + y),
+// not the row-major (y * GRID_SIM_LCD_WIDTH + x) a naive linear copy would
+// assume. gui_main.c's draw_screen() shows the correct transpose into a
+// standard row-major RGBA image. Valid for the lifetime of the simulation;
+// read it via HEAPU8 from JS after each grid_sim_tick().
 EMSCRIPTEN_KEEPALIVE uint8_t* grid_sim_get_lcd_framebuffer(void);
 
 // Drain (and clear) whatever the module has sent to its "UI" transport port
