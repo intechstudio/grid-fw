@@ -25,6 +25,7 @@
 #define MXT_GEN_COMMAND_T6 6
 #define MXT_GEN_POWER_T7 7
 #define MXT_PROCI_ONETOUCH_T24 24
+#define MXT_PROCI_TWOTOUCH_T27 27
 #define MXT_SPT_MESSAGECOUNT_T44 44
 #define MXT_GEN_DYNAMICCONFIGURATIONCONTAINER_T71 71
 #define MXT_TOUCH_MULTITOUCHSCREEN_T100 100
@@ -145,6 +146,8 @@ struct mxt_data {
   uint16_t T7_address;
   uint8_t T24_rid_min;
   uint8_t T24_rid_max;
+  uint8_t T27_rid_min;
+  uint8_t T27_rid_max;
   uint16_t T44_address;
   uint16_t T71_address;
   uint8_t T100_rid_min;

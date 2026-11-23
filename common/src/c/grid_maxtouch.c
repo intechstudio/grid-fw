@@ -135,6 +135,12 @@ void grid_maxtouch_parse_info_block(struct mxt_data* data, const uint8_t* iblk) 
       data->T24_rid_max = max_id;
 
     } break;
+    case MXT_PROCI_TWOTOUCH_T27: {
+
+      data->T27_rid_min = min_id;
+      data->T27_rid_max = max_id;
+
+    } break;
     case MXT_SPT_MESSAGECOUNT_T44: {
 
       data->T44_address = object->start_addr;
@@ -257,6 +263,13 @@ void grid_maxtouch_proc_t24(struct mxt_data* data, uint8_t* msg) {
   grid_maxtouch_state.process_gesture1(&info);
 }
 
+void grid_maxtouch_proc_t27(struct mxt_data* data, uint8_t* msg) {
+
+  int id = msg[0] - data->T27_rid_min;
+
+	grid_platform_printf("T27 id %d\n", id);
+}
+
 void grid_maxtouch_proc_t100(struct mxt_data* data, uint8_t* msg) {
 
   int id = msg[0] - data->T100_rid_min - 2;
@@ -305,10 +318,14 @@ void grid_maxtouch_proc_message(struct mxt_data* data, uint8_t* msg) {
     return;
   }
 
+	grid_platform_printf("rid %2d\n", report_id);
+
   if (report_id == data->T6_reportid) {
     grid_maxtouch_proc_t6(data, msg);
   } else if (report_id >= data->T24_rid_min && report_id <= data->T24_rid_max) {
     grid_maxtouch_proc_t24(data, msg);
+  } else if (report_id >= data->T27_rid_min && report_id <= data->T27_rid_max) {
+    grid_maxtouch_proc_t27(data, msg);
   } else if (report_id >= data->T100_rid_min && report_id <= data->T100_rid_max) {
     grid_maxtouch_proc_t100(data, msg);
   }
