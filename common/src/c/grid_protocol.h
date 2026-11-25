@@ -452,6 +452,31 @@
 #define GRID_LUA_FNC_G_CALIBRATION_RESET_fnptr l_grid_calibration_reset
 #define GRID_LUA_FNC_G_CALIBRATION_RESET_usage "calibration_reset() Deletes the calibration file and initializes all calibrations to their defaults."
 
+#define GRID_LUA_FNC_G_RESTART_short "grs"
+#define GRID_LUA_FNC_G_RESTART_human "restart"
+#define GRID_LUA_FNC_G_RESTART_fnptr l_grid_restart
+#define GRID_LUA_FNC_G_RESTART_usage "restart() Reboots the device normally. Does not return."
+
+#define GRID_LUA_FNC_G_RESTART_TO_TINYUF2_BOOTLOADER_short "grtu"
+#define GRID_LUA_FNC_G_RESTART_TO_TINYUF2_BOOTLOADER_human "restart_to_tinyuf2_bootloader"
+#define GRID_LUA_FNC_G_RESTART_TO_TINYUF2_BOOTLOADER_fnptr l_grid_restart_to_tinyuf2_bootloader
+#define GRID_LUA_FNC_G_RESTART_TO_TINYUF2_BOOTLOADER_usage                                                                                                                                             \
+  "restart_to_tinyuf2_bootloader() Reboots into the tinyuf2 2nd-stage bootloader for a firmware update. Does not return if one is actually present; otherwise reports an error and the device keeps "  \
+  "running."
+
+#define GRID_LUA_FNC_G_RESTART_TO_ROM_BOOTLOADER_short "grrb"
+#define GRID_LUA_FNC_G_RESTART_TO_ROM_BOOTLOADER_human "restart_to_rom_bootloader"
+#define GRID_LUA_FNC_G_RESTART_TO_ROM_BOOTLOADER_fnptr l_grid_restart_to_rom_bootloader
+#define GRID_LUA_FNC_G_RESTART_TO_ROM_BOOTLOADER_usage                                                                                                                                                 \
+  "restart_to_rom_bootloader() Reboots into the chip's own ROM bootloader. Does not return if this platform has one; otherwise reports an error and the device keeps running."
+
+#define GRID_LUA_FNC_G_BOOTLOADER_INFO_short "gbi"
+#define GRID_LUA_FNC_G_BOOTLOADER_INFO_human "bootloader_info"
+#define GRID_LUA_FNC_G_BOOTLOADER_INFO_fnptr l_grid_bootloader_info
+#define GRID_LUA_FNC_G_BOOTLOADER_INFO_usage                                                                                                                                                           \
+  "bootloader_info() Returns the UF2 bootloader's info (version, model, board ID, date; one line each, newline-separated), or \"No Bootloader Found!\\r\\n\" if none was found. Flash size is not "    \
+  "included -- the bootloader only computes it during an active DFU session, never writes it to flash."
+
 #define GRID_LUA_FNC_G_POTMETER_CALIBRATION_GET_short "gpcg"
 #define GRID_LUA_FNC_G_POTMETER_CALIBRATION_GET_human "potmeter_calibration_get"
 #define GRID_LUA_FNC_G_POTMETER_CALIBRATION_GET_fnptr l_grid_potmeter_calibration_get

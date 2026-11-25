@@ -7,6 +7,10 @@
 
 #define GRID_SYS_BANK_MAXNUMBER 4
 
+// Long enough for infoUf2File's whole static block: the version line (two git-describe strings,
+// tinyuf2's and tinyusb's own), plus Model/Board-ID/Date, up to (not including) Flash Size's value.
+#define GRID_SYS_BOOTLOADER_INFO_MAXLEN 256
+
 enum grid_rx_type {
   GRID_RX_TYPE_MIDIVOICE,
   GRID_RX_TYPE_MIDISYSEX,
@@ -58,6 +62,9 @@ struct grid_sys_model {
   int8_t module_x;
   int8_t module_y;
   uint8_t module_rot;
+
+  char bootloader_info[GRID_SYS_BOOTLOADER_INFO_MAXLEN];
+  uint8_t bootloader_info_found;
 };
 
 extern struct grid_sys_model grid_sys_state;
@@ -95,6 +102,9 @@ void grid_sys_set_bank(struct grid_sys_model* sys, uint8_t value);
 
 uint32_t grid_sys_get_hwcfg(struct grid_sys_model* sys);
 uint32_t grid_sys_get_id(struct grid_sys_model* sys, uint32_t* return_array);
+
+void grid_sys_find_bootloader_info(struct grid_sys_model* sys);
+const char* grid_sys_get_bootloader_info(struct grid_sys_model* sys);
 
 int grid_hwcfg_module_is_bu16(struct grid_sys_model* sys);
 int grid_hwcfg_module_is_ef44(struct grid_sys_model* sys);

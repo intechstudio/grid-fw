@@ -6,7 +6,10 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "boot/picoboot_constants.h"
+#include "hardware/powman.h"
 #include "hardware/watchdog.h"
+#include "pico/bootrom.h"
 #include "pico/rand.h"
 #include "pico/stdlib.h"
 #include "pico/time.h"
@@ -16,6 +19,7 @@
 #include "grid_protocol.h"
 #include "grid_rp2350_uart.h"
 #include "grid_swsr.h"
+#include "grid_sys.h"
 #include "grid_ui.h"
 #include "grid_usb.h"
 
@@ -85,7 +89,45 @@ uint8_t grid_platform_get_random_8() { return (uint8_t)(get_rand_32() & 0xFF); }
 
 uint8_t grid_platform_get_reset_cause() { return watchdog_caused_reboot() ? 1 : 0; }
 
+// The bootloader's own 32K flash region (XIP base 0x10000000, matching intechstudio_grid_rp2350's
+// board.cmake LD_FLASH_BOOT_SIZE, mirrored in our own pico_flash_region.ld). infoUf2File's string
+// initializer lives here as its .data load address -- flash, not RAM, so this isn't racing our own
+// startup to overwrite it. Also correctly finds nothing when grid_rp2350_jump_stub occupies this
+// region instead: it never writes any such banner.
+uint8_t grid_platform_get_bootloader_scan_size(uint32_t* length) {
+  *length = 0x8000;
+  return 1;
+}
+
+uint8_t grid_platform_bootloader_flash_read(uint32_t offset, uint8_t* dst, uint32_t len) {
+  memcpy(dst, (const void*)(0x10000000 + offset), len);
+  return 1;
+}
+
 void grid_platform_system_reset() { watchdog_reboot(0, 0, 0); }
+
+// tinyuf2's double-tap register for this port: POWMAN scratch[0], read by its rp2350-port bootloader
+// (board_reboot_to_bootloader() there writes the same magic+reboot). POWMAN scratch survives watchdog
+// and software resets but NOT a RUN-pin reset.
+#define GRID_RP2350_BOOTLOADER_DBL_TAP_MAGIC 0xf01669ef
+
+uint8_t grid_platform_system_reset_to_tinyuf2_bootloader() {
+  // Only tinyuf2 itself checks this register (grid_rp2350_jump_stub doesn't): reject rather than
+  // reboot into a plain, non-DFU-capable app if it isn't actually there to catch it.
+  if (grid_sys_get_bootloader_info(&grid_sys_state) == NULL) {
+    return 0;
+  }
+  powman_hw->scratch[0] = GRID_RP2350_BOOTLOADER_DBL_TAP_MAGIC;
+  rom_reboot(REBOOT2_FLAG_REBOOT_TYPE_NORMAL, 10, 0, 0);
+  return 1; // unreached
+}
+
+// The bootrom's BOOTSEL/picoboot mode is baked into silicon: always available regardless of
+// whatever is (or isn't) in flash, unlike the tinyuf2 case above.
+uint8_t grid_platform_system_reset_to_rom_bootloader() {
+  reset_usb_boot(0, 0);
+  return 1; // unreached
+}
 
 void* grid_platform_allocate_volatile(size_t size) {
 

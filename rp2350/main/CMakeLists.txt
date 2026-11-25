@@ -128,7 +128,7 @@ target_compile_options(grid_rp2350 PRIVATE -UNDEBUG -DSEGGER_RTT_SECTION=".rtt" 
 
 # hardware_resets is needed by TinyUSB's rp2040 DCD; pico_unique_id backs
 # grid_platform_get_id().
-target_link_libraries(grid_rp2350 PRIVATE pico_stdlib hardware_uart hardware_dma hardware_adc hardware_spi hardware_pio hardware_i2c hardware_irq hardware_flash hardware_sync hardware_resets hardware_watchdog pico_unique_id pico_rand)
+target_link_libraries(grid_rp2350 PRIVATE pico_stdlib hardware_uart hardware_dma hardware_adc hardware_spi hardware_pio hardware_i2c hardware_irq hardware_flash hardware_sync hardware_resets hardware_watchdog hardware_powman pico_unique_id pico_rand)
 
 # USB CDC is the Grid protocol channel (grid_usb.c), not stdio, matching
 # D51/ESP32-S3. RTT-over-SWD is the only console -- UART0 stays off since every RX pin conflicts (HWCFG strap or a daisy-chain PIO line).
@@ -138,4 +138,6 @@ pico_enable_stdio_rtt(grid_rp2350 1)
 # Create map/bin/hex/uf2 files
 pico_add_extra_outputs(grid_rp2350)
 
-pico_add_linker_script_override_path(grid_rp2350 ${CMAKE_CURRENT_LIST_DIR} FILES memory_extra.incl)
+# pico_flash_region.ld shifts FLASH's origin/length to link behind tinyuf2's bootloader (32 KB,
+# matching ports/rp2350/boards/intechstudio_grid_rp2350/board.cmake in the tinyuf2 repo's rp2350-port branch).
+pico_add_linker_script_override_path(grid_rp2350 ${CMAKE_CURRENT_LIST_DIR} FILES memory_extra.incl pico_flash_region.ld)

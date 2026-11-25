@@ -17,7 +17,12 @@
 #include "esp_cpu.h"
 #include "esp_efuse.h"
 #include "esp_log.h"
+#include "esp_partition.h"
+#include "esp_private/system_internal.h" // for esp_reset_reason_set_hint(), read by the tinyuf2 bootloader
 #include "esp_random.h"
+#include "esp_system.h"
+#include "soc/rtc_cntl_reg.h" // for RTC_CNTL_OPTION1_REG/RTC_CNTL_FORCE_DOWNLOAD_BOOT
+#include "soc/soc.h"          // for REG_SET_BIT
 
 #include "driver/gpio.h"
 
@@ -164,6 +169,39 @@ void grid_platform_delay_us(uint32_t us) { ets_delay_us(us); }
 
 uint8_t grid_platform_get_reset_cause() { return 0; }
 
+// Not implemented: ESP-IDF's bootloader-to-app handoff goes through its own MMU/cache setup, not a
+// plain ARM-style vector-table jump, and whether DRAM genuinely survives it unverified-safe to assume.
+// The "uf2" factory partition (esp32s3/bootloader/partitions-8MB.csv): tinyuf2's own 2nd-stage
+// bootloader, built with the same src/ghostfat.c every port shares. Unlike D51/RP2350's flash, this
+// isn't memory-mapped for the running app (that's the ota_0/ota_1 partition instead), so reading it
+// goes through esp_partition_read(), not a raw pointer.
+static const esp_partition_t* grid_esp32_bootloader_partition(void) {
+  static const esp_partition_t* partition = NULL;
+  static uint8_t partition_looked_up = 0;
+  if (!partition_looked_up) {
+    partition = esp_partition_find_first(ESP_PARTITION_TYPE_APP, ESP_PARTITION_SUBTYPE_APP_FACTORY, NULL);
+    partition_looked_up = 1;
+  }
+  return partition;
+}
+
+uint8_t grid_platform_get_bootloader_scan_size(uint32_t* length) {
+  const esp_partition_t* partition = grid_esp32_bootloader_partition();
+  if (partition == NULL) {
+    return 0;
+  }
+  *length = partition->size;
+  return 1;
+}
+
+uint8_t grid_platform_bootloader_flash_read(uint32_t offset, uint8_t* dst, uint32_t len) {
+  const esp_partition_t* partition = grid_esp32_bootloader_partition();
+  if (partition == NULL) {
+    return 0;
+  }
+  return esp_partition_read(partition, offset, dst, len) == ESP_OK;
+}
+
 void grid_platform_printf(char const* fmt, ...) {
 
   va_list ap;
@@ -195,7 +233,26 @@ uint8_t grid_platform_enable_grid_transmitter(uint8_t direction) {
   return 1;
 }
 
-void grid_platform_system_reset() { ets_printf("grid_platform_system_reset NOT IMPLEMENTED!!!\r\n"); }
+void grid_platform_system_reset() { esp_restart(); }
+
+// Reset reason hint, read by the tinyuf2 2nd-stage bootloader (ports/espressif/bootloader_components) to force booting
+// the UF2 factory partition instead of the normal OTA slot. See grid-fw CLAUDE.md's ESP32 partition layout notes.
+uint8_t grid_platform_system_reset_to_tinyuf2_bootloader() {
+  enum { APP_REQUEST_UF2_RESET_HINT = 0x11F2 };
+  (void)esp_reset_reason(); // required for the linker to keep esp_reset_reason_set_hint()
+  esp_reset_reason_set_hint((esp_reset_reason_t)APP_REQUEST_UF2_RESET_HINT);
+  esp_restart();
+  return 1; // unreached
+}
+
+// RTC_CNTL_OPTION1_REG's FORCE_DOWNLOAD_BOOT bit (in the RTC power domain, survives a software reset)
+// forces the next boot into the ROM's own UART serial download mode (the esptool protocol),
+// regardless of GPIO0 strapping -- no physical access needed.
+uint8_t grid_platform_system_reset_to_rom_bootloader() {
+  REG_SET_BIT(RTC_CNTL_OPTION1_REG, RTC_CNTL_FORCE_DOWNLOAD_BOOT);
+  esp_restart();
+  return 1; // unreached
+}
 
 uint8_t IRAM_ATTR grid_platform_get_adc_bit_depth() { return 12; }
 
