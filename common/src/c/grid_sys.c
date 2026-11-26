@@ -183,15 +183,9 @@ uint32_t grid_sys_get_id(struct grid_sys_model* sys, uint32_t* return_array) {
   return 1;
 }
 
-// infoUf2File (e.g. "TinyUF2 Bootloader v0.26.0\r\nModel: ...\r\nBoard-ID: ...\r\nDate: ...\r\nFlash
-// Size: 0x") has a non-zero initializer shorter than its declared size, so its string -- including the
-// zero fill C gives the rest of the array -- lives in the bootloader's own flash image as that
-// global's .data load address, present unconditionally from whenever the bootloader was flashed,
-// regardless of whether DFU mode was ever entered since. It has no fixed/known offset within that
-// region, so this scans for its known prefix instead, byte by byte, over whatever region the platform
-// says is the bootloader's own flash, reading it in chunks (not necessarily memory-mapped, e.g. ESP32's
-// "uf2" factory partition isn't, for the running app) with enough overlap between chunks that the
-// prefix is never missed at a chunk boundary.
+// Searching for infoUf2File string in flash
+// e.g. "TinyUF2 Bootloader v0.26.0\r\nModel: ...\r\nBoard-ID: ...\r\nDate: ...\r\nFlash Size: 0x"
+
 #define GRID_SYS_BOOTLOADER_SCAN_CHUNK 256
 
 void grid_sys_find_bootloader_info(struct grid_sys_model* sys) {

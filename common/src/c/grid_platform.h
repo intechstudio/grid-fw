@@ -91,24 +91,12 @@ extern void grid_platform_nvm_defrag();
 
 extern void grid_platform_system_reset();
 
-// Reboots straight into the tinyuf2 2nd-stage bootloader. Does not return on success. Returns 0
-// without resetting if this platform has no tinyuf2 bootloader actually present to reboot into
-// (e.g. RP2350 running grid_rp2350_jump_stub instead) -- the caller must report that, not retry.
 extern uint8_t grid_platform_system_reset_to_tinyuf2_bootloader();
 
-// Reboots straight into the chip's own ROM/mask-ROM bootloader (e.g. RP2350's BOOTSEL/picoboot).
-// Does not return on success. Returns 0 without resetting if this platform has no such bootloader
-// at all (e.g. SAMD51/D51) or it isn't implemented yet (e.g. ESP32's UART serial download mode).
 extern uint8_t grid_platform_system_reset_to_rom_bootloader();
 
-// Size of the bootloader's own flash region, to scan for its infoUf2File banner string. Returns 0
-// if this platform has no known tinyuf2-style bootloader region to look for one in.
 extern uint8_t grid_platform_get_bootloader_scan_size(uint32_t* length);
 
-// Reads `len` bytes starting at `offset` (relative to the bootloader region's own start) into dst.
-// Not necessarily a raw pointer dereference -- e.g. on ESP32 this is the "uf2" factory partition,
-// which isn't memory-mapped for the running app the way D51/RP2350's flash is, so it goes through
-// esp_partition_read() instead. Returns 0 on failure.
 extern uint8_t grid_platform_bootloader_flash_read(uint32_t offset, uint8_t* dst, uint32_t len);
 
 extern uint32_t grid_platform_get_frame_len(uint8_t dir);

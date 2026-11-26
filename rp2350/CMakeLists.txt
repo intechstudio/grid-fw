@@ -16,6 +16,5 @@ pico_sdk_init()
 # Add main folder
 add_subdirectory(main)
 
-# Tiny stub, default-linked at flash's start: hands off to main's app (linked behind it, see
-# main/pico_flash_region.ld) when no tinyuf2-style bootloader is present to do that itself.
-add_subdirectory(jump_stub)
+# Tiny stub, default-linked at flash's start: hands off to main's app linked behind it.
+add_subdirectory(bootloader_stub)

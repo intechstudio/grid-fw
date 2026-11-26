@@ -138,6 +138,5 @@ pico_enable_stdio_rtt(grid_rp2350 1)
 # Create map/bin/hex/uf2 files
 pico_add_extra_outputs(grid_rp2350)
 
-# pico_flash_region.ld shifts FLASH's origin/length to link behind tinyuf2's bootloader (32 KB,
-# matching ports/rp2350/boards/intechstudio_grid_rp2350/board.cmake in the tinyuf2 repo's rp2350-port branch).
+# pico_flash_region.ld shifts FLASH's origin/length to link behind tinyuf2 bootloader (32 K)
 pico_add_linker_script_override_path(grid_rp2350 ${CMAKE_CURRENT_LIST_DIR} FILES memory_extra.incl pico_flash_region.ld)

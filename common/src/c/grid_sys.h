@@ -7,8 +7,7 @@
 
 #define GRID_SYS_BANK_MAXNUMBER 4
 
-// Long enough for infoUf2File's whole static block: the version line (two git-describe strings,
-// tinyuf2's and tinyusb's own), plus Model/Board-ID/Date, up to (not including) Flash Size's value.
+// Long enough for the bootloader's infoUf2File string
 #define GRID_SYS_BOOTLOADER_INFO_MAXLEN 256
 
 enum grid_rx_type {

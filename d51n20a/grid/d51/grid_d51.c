@@ -556,11 +556,8 @@ void grid_platform_delay_ms(uint32_t delay_milliseconds) { delay_ms(delay_millis
 
 uint8_t grid_platform_get_reset_cause() { return hri_rstc_read_RCAUSE_reg(RSTC); }
 
-// The bootloader's own 16K flash region (ORIGIN = 0x0, matching samd51n20a_flash_bootloader.ld's
-// `rom` region before our own 16K-later app start). infoUf2File's string initializer lives here as
-// its .data load address -- flash, not RAM, so this isn't racing our own startup to overwrite it.
 uint8_t grid_platform_get_bootloader_scan_size(uint32_t* length) {
-  *length = 0x4000;
+  *length = 0x4000; // 16K
   return 1;
 }
 
@@ -629,8 +626,8 @@ uint8_t grid_platform_reset_grid_transmitter(uint8_t dir) {
 
 void grid_platform_system_reset() { NVIC_SystemReset(); }
 
-// tinyuf2's double-tap register: the last word of RAM, matching samd51n20a_flash_bootloader.ld's 256K `ram` region
-// and ports/samd51/boards/intech_grid in the tinyuf2 repo. Survives a software reset but not a power-on reset.
+// tinyuf2's double-tap register survives a software reset
+// the last word of RAM is used to store magic value
 #define GRID_D51_BOOTLOADER_DBL_TAP_REG (*(volatile uint32_t*)0x2003FFFC)
 #define GRID_D51_BOOTLOADER_DBL_TAP_MAGIC 0xf01669ef
 
@@ -640,9 +637,10 @@ uint8_t grid_platform_system_reset_to_tinyuf2_bootloader() {
   return 1; // unreached
 }
 
-// SAMD51 has no mask-ROM bootloader: the 16K boot region is itself ordinary flash, occupied by
-// tinyuf2 (or nothing, if erased) -- there is no separate always-present fallback to reboot into.
-uint8_t grid_platform_system_reset_to_rom_bootloader() { return 0; }
+uint8_t grid_platform_system_reset_to_rom_bootloader() {
+  // SAMD51 has no mask-ROM bootloader
+  return 0;
+}
 
 uint8_t grid_platform_get_adc_bit_depth() { return 16; }
 
