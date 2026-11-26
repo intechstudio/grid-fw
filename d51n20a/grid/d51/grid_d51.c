@@ -8,6 +8,7 @@
 #include "grid_d51.h"
 
 #include <assert.h>
+#include <string.h>
 
 void grid_d51_bitmap_write_bit(uint8_t* buffer, uint8_t offset, uint8_t value, uint8_t* changed) {
 
@@ -555,6 +556,16 @@ void grid_platform_delay_ms(uint32_t delay_milliseconds) { delay_ms(delay_millis
 
 uint8_t grid_platform_get_reset_cause() { return hri_rstc_read_RCAUSE_reg(RSTC); }
 
+uint8_t grid_platform_get_bootloader_scan_size(uint32_t* length) {
+  *length = 0x4000; // 16K
+  return 1;
+}
+
+uint8_t grid_platform_bootloader_flash_read(uint32_t offset, uint8_t* dst, uint32_t len) {
+  memcpy(dst, (const void*)(0x00000000 + offset), len);
+  return 1;
+}
+
 uint32_t grid_platform_get_frame_len(uint8_t dir) {
 
   assert(dir < GRID_PORT_DIR_COUNT);
@@ -614,6 +625,22 @@ uint8_t grid_platform_reset_grid_transmitter(uint8_t dir) {
 }
 
 void grid_platform_system_reset() { NVIC_SystemReset(); }
+
+// tinyuf2's double-tap register survives a software reset
+// the last word of RAM is used to store magic value
+#define GRID_D51_BOOTLOADER_DBL_TAP_REG (*(volatile uint32_t*)0x2003FFFC)
+#define GRID_D51_BOOTLOADER_DBL_TAP_MAGIC 0xf01669ef
+
+uint8_t grid_platform_system_reset_to_tinyuf2_bootloader() {
+  GRID_D51_BOOTLOADER_DBL_TAP_REG = GRID_D51_BOOTLOADER_DBL_TAP_MAGIC;
+  NVIC_SystemReset();
+  return 1; // unreached
+}
+
+uint8_t grid_platform_system_reset_to_rom_bootloader() {
+  // SAMD51 has no mask-ROM bootloader
+  return 0;
+}
 
 uint8_t grid_platform_get_adc_bit_depth() { return 16; }
 
