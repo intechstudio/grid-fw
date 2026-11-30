@@ -134,6 +134,25 @@ int grid_config_parse_cal(struct grid_cal_model* cal, char* errbuf, toml_table_t
     }
   }
 
+  toml_array_t* leddiv = toml_array_in(calibration, CAL_LED_DIVIDER_KEY);
+  if (!leddiv) {
+    return 1;
+  }
+
+  for (int i = 0; i < cal->length; ++i) {
+    toml_datum_t div = toml_int_at(leddiv, i);
+    if (div.ok) {
+      struct grid_cal_leddiv* leddiv;
+      int status = grid_cal_channel_get(cal, i, GRID_CAL_LEDDIV, (void**)&leddiv);
+      if (status) {
+        return status;
+      }
+      if (leddiv) {
+        leddiv->divider = (uint16_t)div.u.i;
+      }
+    }
+  }
+
   return 0;
 }
 
@@ -287,6 +306,28 @@ int grid_config_generate_cal(struct grid_cal_model* cal, char* dest) {
     }
   }
 
+  for (int i = 0; i < cal->length; ++i) {
+
+    if (i == 0) {
+      toml_cat_bare_key(dest, CAL_LED_DIVIDER_KEY);
+      strcat(dest, "[ ");
+    }
+
+    struct grid_cal_leddiv* leddiv;
+    int status = grid_cal_channel_get(cal, i, GRID_CAL_LEDDIV, (void**)&leddiv);
+    if (status) {
+      return status;
+    }
+
+    uint8_t div = grid_cal_leddiv_get(leddiv);
+    snprintf(temp, GRID_CONFIG_MAX_UINT8_ARRAYELEM + 1, "%hhu, ", div);
+    strcat(dest, temp);
+
+    if (i == cal->length - 1) {
+      strcat(dest, "]\n");
+    }
+  }
+
   return 0;
 }
 
@@ -333,6 +374,11 @@ uint32_t grid_config_bytes_cal(struct grid_cal_model* cal) {
   bytes += strlen(CAL_POT_DETENT_HIGH_KEY " = ");
   bytes += strlen("[ ");
   bytes += cal->length * GRID_CONFIG_MAX_UINT16_ARRAYELEM;
+  bytes += strlen("]\n");
+
+  bytes += strlen(CAL_LED_DIVIDER_KEY " = ");
+  bytes += strlen("[ ");
+  bytes += cal->length * GRID_CONFIG_MAX_UINT8_ARRAYELEM;
   bytes += strlen("]\n");
 
   return bytes;

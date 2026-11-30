@@ -105,7 +105,12 @@ void grid_ui_touch_state_reset(struct grid_ui_touch_state* state) {
   state->a_max = 127;
 }
 
-void grid_ui_touch_state_init(struct grid_ui_touch_state* state, uint8_t adc_bit_depth) { state->adc_bit_depth = adc_bit_depth; }
+void grid_ui_touch_state_init(struct grid_ui_touch_state* state, uint8_t adc_bit_depth) {
+
+  state->adc_bit_depth = adc_bit_depth;
+
+  grid_cal_leddiv_init(&state->leddiv, 4);
+}
 
 bool grid_ui_touch_state_any(struct grid_ui_touch_state* state) {
 

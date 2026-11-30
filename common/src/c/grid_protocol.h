@@ -478,6 +478,11 @@
 #define GRID_LUA_FNC_G_RANGE_CALIBRATION_SET_fnptr l_grid_range_calibration_set
 #define GRID_LUA_FNC_G_RANGE_CALIBRATION_SET_usage "range_calibration_set({ { int min1, int max1 }, ... }) Sets minimum and maximum values from an array of integer arrays."
 
+#define GRID_LUA_FNC_G_LED_DIVIDER_SET_short "glds"
+#define GRID_LUA_FNC_G_LED_DIVIDER_SET_human "led_divider_set"
+#define GRID_LUA_FNC_G_LED_DIVIDER_SET_fnptr l_grid_led_divider_set
+#define GRID_LUA_FNC_G_LED_DIVIDER_SET_usage "led_divider_set(int div) Sets a divider for the maximum LED brightness."
+
 #define GRID_LUA_FNC_G_GUI_DRAW_SWAP_short "ggdsw"
 #define GRID_LUA_FNC_G_GUI_DRAW_SWAP_human "gui_draw_swap"
 #define GRID_LUA_FNC_G_GUI_DRAW_SWAP_fnptr l_grid_gui_draw_swap
