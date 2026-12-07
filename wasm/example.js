@@ -14,8 +14,8 @@ const GridModuleSim = require(path.join(__dirname, 'build', 'grid_sim.js'));
 function readLedRgb(Module, num) {
   const ptr = Module._malloc(3);
   try {
-    Module.ccall('grid_sim_get_led_rgb', null, ['number', 'number', 'number', 'number'], [num, ptr, ptr + 1, ptr + 2]);
-    return [Module.HEAPU8[ptr], Module.HEAPU8[ptr + 1], Module.HEAPU8[ptr + 2]];
+    Module.ccall('grid_sim_get_led_rgb', null, [ 'number', 'number', 'number', 'number' ], [ num, ptr, ptr + 1, ptr + 2 ]);
+    return [ Module.HEAPU8[ptr], Module.HEAPU8[ptr + 1], Module.HEAPU8[ptr + 2] ];
   } finally {
     Module._free(ptr);
   }
@@ -27,9 +27,10 @@ function readLedRgb(Module, num) {
 function ledIndicesForElement(Module, element, maxCount) {
   const ptr = Module._malloc(maxCount);
   try {
-    const n = Module.ccall('grid_sim_get_element_led_indices', 'number', ['number', 'number', 'number'], [element, ptr, maxCount]);
+    const n = Module.ccall('grid_sim_get_element_led_indices', 'number', [ 'number', 'number', 'number' ], [ element, ptr, maxCount ]);
     const out = [];
-    for (let i = 0; i < n; i++) out.push(Module.HEAPU8[ptr + i]);
+    for (let i = 0; i < n; i++)
+      out.push(Module.HEAPU8[ptr + i]);
     return out;
   } finally {
     Module._free(ptr);
@@ -61,16 +62,16 @@ GridModuleSim().then((Module) => {
 
   // Press, let the simulation run a few frames so the triggered BUTTON
   // event's Lua script actually executes, then release.
-  Module.ccall('grid_sim_input_button', null, ['number', 'number'], [0, 1]);
-  Module.ccall('grid_sim_tick', null, ['number'], [10]);
-  Module.ccall('grid_sim_tick', null, ['number'], [10]);
+  Module.ccall('grid_sim_input_button', null, [ 'number', 'number' ], [ 0, 1 ]);
+  Module.ccall('grid_sim_tick', null, [ 'number' ], [ 10 ]);
+  Module.ccall('grid_sim_tick', null, [ 'number' ], [ 10 ]);
 
   const ledPressed = readLedRgb(Module, led);
   console.log('button 0 LED while pressed:', ledPressed);
   logModuleOutput(Module, 'module output while pressed:');
 
-  Module.ccall('grid_sim_input_button', null, ['number', 'number'], [0, 0]);
-  Module.ccall('grid_sim_tick', null, ['number'], [10]);
+  Module.ccall('grid_sim_input_button', null, [ 'number', 'number' ], [ 0, 0 ]);
+  Module.ccall('grid_sim_tick', null, [ 'number' ], [ 10 ]);
 
   const ledReleased = readLedRgb(Module, led);
   console.log('button 0 LED after release:', ledReleased);
