@@ -77,6 +77,16 @@ GRID_IRAM_ATTR uint16_t grid_cal_detent_lo_get(struct grid_cal_detent* detent) {
 
 GRID_IRAM_ATTR uint16_t grid_cal_detent_hi_get(struct grid_cal_detent* detent) { return detent ? detent->hi : 0; }
 
+GRID_IRAM_ATTR void grid_cal_leddiv_init(struct grid_cal_leddiv* leddiv, uint8_t initial) {
+
+  leddiv->initial = initial;
+  grid_cal_leddiv_reset(leddiv);
+}
+
+GRID_IRAM_ATTR void grid_cal_leddiv_reset(struct grid_cal_leddiv* leddiv) { leddiv->divider = leddiv->initial; }
+
+GRID_IRAM_ATTR uint8_t grid_cal_leddiv_get(struct grid_cal_leddiv* leddiv) { return leddiv->divider; }
+
 GRID_IRAM_ATTR int grid_cal_init(struct grid_cal_model* cal, uint8_t length, uint8_t resolution) {
 
   assert(length);
@@ -86,12 +96,14 @@ GRID_IRAM_ATTR int grid_cal_init(struct grid_cal_model* cal, uint8_t length, uin
   cal->limits = (struct grid_cal_limits**)malloc(cal->length * sizeof(struct grid_cal_limits*));
   cal->center = (struct grid_cal_center**)malloc(cal->length * sizeof(struct grid_cal_center*));
   cal->detent = (struct grid_cal_detent**)malloc(cal->length * sizeof(struct grid_cal_detent*));
+  cal->leddiv = (struct grid_cal_leddiv**)malloc(cal->length * sizeof(struct grid_cal_leddiv*));
   cal->sigcond = (struct grid_asc*)malloc(cal->length * sizeof(struct grid_asc));
 
   for (uint8_t i = 0; i < cal->length; ++i) {
     cal->limits[i] = NULL;
     cal->center[i] = NULL;
     cal->detent[i] = NULL;
+    cal->leddiv[i] = NULL;
   }
 
   memset(cal->sigcond, 0, cal->length * sizeof(struct grid_asc));
@@ -118,6 +130,10 @@ GRID_IRAM_ATTR void grid_cal_reset(struct grid_cal_model* cal) {
     if (cal->detent[i]) {
       grid_cal_detent_reset(cal->detent[i]);
     }
+
+    if (cal->leddiv[i]) {
+      grid_cal_leddiv_reset(cal->leddiv[i]);
+    }
   }
 }
 
@@ -126,18 +142,21 @@ GRID_IRAM_ATTR void grid_cal_channel_set(struct grid_cal_model* cal, uint8_t cha
   assert(channel < cal->length);
 
   switch (type) {
-  case GRID_CAL_LIMITS:
+  case GRID_CAL_LIMITS: {
     cal->limits[channel] = src;
-    break;
-  case GRID_CAL_CENTER:
+  } break;
+  case GRID_CAL_CENTER: {
     cal->center[channel] = src;
-    break;
-  case GRID_CAL_DETENT:
+  } break;
+  case GRID_CAL_DETENT: {
     cal->detent[channel] = src;
-    break;
-  default:
+  } break;
+  case GRID_CAL_LEDDIV: {
+    cal->leddiv[channel] = src;
+  } break;
+  default: {
     assert(0);
-    break;
+  } break;
   }
 }
 
@@ -156,6 +175,9 @@ GRID_IRAM_ATTR int grid_cal_channel_get(struct grid_cal_model* cal, uint8_t chan
   } break;
   case GRID_CAL_DETENT: {
     *(struct grid_cal_detent**)dest = cal->detent[channel];
+  } break;
+  case GRID_CAL_LEDDIV: {
+    *(struct grid_cal_leddiv**)dest = cal->leddiv[channel];
   } break;
   default: {
     assert(0);

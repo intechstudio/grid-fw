@@ -11,6 +11,7 @@ enum grid_cal_type {
   GRID_CAL_LIMITS = 0,
   GRID_CAL_CENTER,
   GRID_CAL_DETENT,
+  GRID_CAL_LEDDIV,
   GRID_CAL_COUNT,
 };
 
@@ -51,6 +52,15 @@ void grid_cal_detent_value_update(struct grid_cal_detent* detent, uint16_t value
 uint16_t grid_cal_detent_lo_get(struct grid_cal_detent* detent);
 uint16_t grid_cal_detent_hi_get(struct grid_cal_detent* detent);
 
+struct grid_cal_leddiv {
+  uint8_t initial;
+  uint8_t divider;
+};
+
+void grid_cal_leddiv_init(struct grid_cal_leddiv* leddiv, uint8_t initial);
+void grid_cal_leddiv_reset(struct grid_cal_leddiv* leddiv);
+uint8_t grid_cal_leddiv_get(struct grid_cal_leddiv* leddiv);
+
 struct grid_cal_model {
 
   uint8_t length;
@@ -58,6 +68,7 @@ struct grid_cal_model {
   struct grid_cal_limits** limits;
   struct grid_cal_center** center;
   struct grid_cal_detent** detent;
+  struct grid_cal_leddiv** leddiv;
   struct grid_asc* sigcond;
 };
 

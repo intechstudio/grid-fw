@@ -47,11 +47,11 @@ static uint8_t encode3_to_uart(uint8_t d1, uint8_t d2, uint8_t d3) {
 // Lookup table to map 6 data bits to a pair of UART bytes.
 static uint8_t grid_led_color_code[64][2];
 
-void grid_rp2350_led_set_color(struct grid_rp2350_led_model* led, uint32_t index, uint8_t r, uint8_t g, uint8_t b) {
+void grid_rp2350_led_set_color(struct grid_rp2350_led_model* led, uint32_t index, uint8_t div, uint8_t r, uint8_t g, uint8_t b) {
 
-  r /= led->divider;
-  g /= led->divider;
-  b /= led->divider;
+  r /= div;
+  g /= div;
+  b /= div;
 
   uint32_t bits = (uint32_t)g << 16 | (uint32_t)r << 8 | b; // GRB, MSB first
   uint8_t* out = &led->framebuffer[index * GRID_RP2350_LED_BYTES_PER_LED];
@@ -64,10 +64,7 @@ void grid_rp2350_led_set_color(struct grid_rp2350_led_model* led, uint32_t index
   }
 }
 
-void grid_rp2350_led_init(struct grid_rp2350_led_model* led, uint8_t divider) {
-
-  assert(divider > 0 && divider <= 4);
-  led->divider = divider;
+void grid_rp2350_led_init(struct grid_rp2350_led_model* led) {
 
   struct grid_led_model* common = &grid_led_state;
 
@@ -83,7 +80,7 @@ void grid_rp2350_led_init(struct grid_rp2350_led_model* led, uint8_t divider) {
   led->framebuffer = (uint8_t*)malloc(led->framebuffer_size * sizeof(uint8_t));
 
   for (uint32_t i = 0; i < led->led_count; ++i) {
-    grid_rp2350_led_set_color(led, i, 0, 0, 0);
+    grid_rp2350_led_set_color(led, i, 1, 0, 0, 0);
   }
 
   // UART1 TX on GRID_LED_TX_PIN, inverted so idle/start/stop levels match WS2812.
@@ -103,14 +100,14 @@ void grid_rp2350_led_init(struct grid_rp2350_led_model* led, uint8_t divider) {
   dma_channel_configure(grid_led_dma_chan, &c, &uart_get_hw(GRID_LED_UART)->dr, led->framebuffer, led->framebuffer_size, false);
 }
 
-void grid_rp2350_led_generate_frame(struct grid_rp2350_led_model* led) {
+void grid_rp2350_led_generate_frame(struct grid_rp2350_led_model* led, uint8_t divider) {
 
   const uint8_t* framebuf = grid_led_get_framebuffer_pointer(&grid_led_state);
   const uint32_t framebuf_size = grid_led_get_framebuffer_size(&grid_led_state);
 
   for (uint32_t i = 0; i < framebuf_size; i += 3) {
     // the common framebuffer is G, R, B; set_color takes r, g, b
-    grid_rp2350_led_set_color(led, i / 3, framebuf[i + 1], framebuf[i + 0], framebuf[i + 2]);
+    grid_rp2350_led_set_color(led, i / 3, divider, framebuf[i + 1], framebuf[i + 0], framebuf[i + 2]);
   }
 }
 
