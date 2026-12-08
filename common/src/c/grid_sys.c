@@ -23,6 +23,8 @@ void grid_sys_init(struct grid_sys_model* sys) {
   sys->uniqueid_array[2] = uniqueid[2];
   sys->uniqueid_array[3] = uniqueid[3];
 
+  grid_sys_find_bootloader_info(sys);
+
   // LOCAL INITIALIZERS
 
   memset(sys->rx_mode, 0, sizeof(sys->rx_mode));
@@ -180,6 +182,98 @@ uint32_t grid_sys_get_id(struct grid_sys_model* sys, uint32_t* return_array) {
 
   return 1;
 }
+
+// Searching for infoUf2File string in flash
+// e.g. "TinyUF2 Bootloader v0.26.0\r\nModel: ...\r\nBoard-ID: ...\r\nDate: ...\r\nFlash Size: 0x"
+
+#define GRID_SYS_BOOTLOADER_SCAN_CHUNK 256
+
+void grid_sys_find_bootloader_info(struct grid_sys_model* sys) {
+
+  static const char signature[] = "TinyUF2 Bootloader ";
+  const uint32_t signature_len = sizeof(signature) - 1;
+
+  sys->bootloader_info[0] = '\0';
+  sys->bootloader_info_found = 0;
+
+  uint32_t total_len = 0;
+
+  if (!grid_platform_get_bootloader_scan_size(&total_len) || total_len < signature_len) {
+    return;
+  }
+
+  uint8_t chunk[GRID_SYS_BOOTLOADER_SCAN_CHUNK];
+  uint32_t carry = 0;
+  uint32_t offset = 0;
+  uint32_t match_abs = 0;
+  uint8_t found = 0;
+
+  while (offset < total_len && !found) {
+
+    uint32_t to_read = GRID_SYS_BOOTLOADER_SCAN_CHUNK - carry;
+    if (to_read > total_len - offset) {
+      to_read = total_len - offset;
+    }
+
+    if (!grid_platform_bootloader_flash_read(offset, chunk + carry, to_read)) {
+      return;
+    }
+
+    uint32_t const valid = carry + to_read;
+
+    for (uint32_t i = 0; i + signature_len <= valid; i++) {
+      if (memcmp(chunk + i, signature, signature_len) == 0) {
+        match_abs = offset - carry + i;
+        found = 1;
+        break;
+      }
+    }
+
+    offset += to_read;
+
+    if (!found) {
+      uint32_t keep = signature_len - 1;
+      if (valid < keep) {
+        keep = valid;
+      }
+      memmove(chunk, chunk + valid - keep, keep);
+      carry = keep;
+    }
+  }
+
+  if (!found) {
+    return;
+  }
+
+  uint32_t copy_len = sizeof(sys->bootloader_info) - 1;
+  if (copy_len > total_len - match_abs) {
+    copy_len = total_len - match_abs;
+  }
+
+  if (!grid_platform_bootloader_flash_read(match_abs, (uint8_t*)sys->bootloader_info, copy_len)) {
+    return;
+  }
+
+  // Stop at the first zero fill (see above) instead of the buffer's own end.
+  uint32_t str_len = 0;
+  while (str_len < copy_len && sys->bootloader_info[str_len] != '\0') {
+    str_len++;
+  }
+  sys->bootloader_info[str_len] = '\0';
+
+  // Drop the trailing "Flash Size: 0x" fragment: it has no closing newline of its own since the
+  // hex digits + " bytes" after it only ever get written at runtime, never to flash (see above).
+  for (uint32_t j = str_len; j > 0; j--) {
+    if (sys->bootloader_info[j - 1] == '\n') {
+      sys->bootloader_info[j] = '\0';
+      break;
+    }
+  }
+
+  sys->bootloader_info_found = 1;
+}
+
+const char* grid_sys_get_bootloader_info(struct grid_sys_model* sys) { return sys->bootloader_info_found ? sys->bootloader_info : NULL; }
 
 int grid_hwcfg_module_is_bu16(struct grid_sys_model* sys) {
 

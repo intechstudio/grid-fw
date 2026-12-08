@@ -15,3 +15,6 @@ pico_sdk_init()
 
 # Add main folder
 add_subdirectory(main)
+
+# Tiny stub, default-linked at flash's start: hands off to main's app linked behind it.
+add_subdirectory(bootloader_stub)

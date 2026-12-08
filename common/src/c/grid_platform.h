@@ -91,6 +91,14 @@ extern void grid_platform_nvm_defrag();
 
 extern void grid_platform_system_reset();
 
+extern uint8_t grid_platform_system_reset_to_tinyuf2_bootloader();
+
+extern uint8_t grid_platform_system_reset_to_rom_bootloader();
+
+extern uint8_t grid_platform_get_bootloader_scan_size(uint32_t* length);
+
+extern uint8_t grid_platform_bootloader_flash_read(uint32_t offset, uint8_t* dst, uint32_t len);
+
 extern uint32_t grid_platform_get_frame_len(uint8_t dir);
 
 extern void grid_platform_send_frame(void* swsr, uint32_t size, uint8_t dir);

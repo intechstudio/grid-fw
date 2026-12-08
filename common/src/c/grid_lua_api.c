@@ -1884,6 +1884,44 @@ int l_grid_cat(lua_State* L) {
   return 0;
 }
 
+/*static*/ int l_grid_restart(lua_State* L) {
+
+  grid_platform_system_reset();
+
+  return 0;
+}
+
+/*static*/ int l_grid_restart_to_tinyuf2_bootloader(lua_State* L) {
+
+  if (!grid_platform_system_reset_to_tinyuf2_bootloader()) {
+    grid_lua_append_stde(&grid_lua_state, "No tinyuf2 bootloader found to restart into!");
+  }
+
+  return 0;
+}
+
+/*static*/ int l_grid_restart_to_rom_bootloader(lua_State* L) {
+
+  if (!grid_platform_system_reset_to_rom_bootloader()) {
+    grid_lua_append_stde(&grid_lua_state, "No ROM bootloader available on this platform!");
+  }
+
+  return 0;
+}
+
+/*static*/ int l_grid_bootloader_info(lua_State* L) {
+
+  const char* info = grid_sys_get_bootloader_info(&grid_sys_state);
+
+  if (info == NULL) {
+    lua_pushstring(L, "No Bootloader Found!\r\n");
+  } else {
+    lua_pushstring(L, info);
+  }
+
+  return 1;
+}
+
 int l_grid_calibration_get(lua_State* L, enum grid_cal_type type) {
 
   assert(type < GRID_CAL_COUNT);
@@ -2311,6 +2349,10 @@ GRID_LUA_FNC_META_DEFI(ggen, l_grid_elementname_get)
     {GRID_LUA_FNC_G_ELEMENT_COUNT_short, GRID_LUA_FNC_G_ELEMENT_COUNT_fnptr},
 
     {GRID_LUA_FNC_G_CALIBRATION_RESET_short, GRID_LUA_FNC_G_CALIBRATION_RESET_fnptr},
+    {GRID_LUA_FNC_G_RESTART_short, GRID_LUA_FNC_G_RESTART_fnptr},
+    {GRID_LUA_FNC_G_RESTART_TO_TINYUF2_BOOTLOADER_short, GRID_LUA_FNC_G_RESTART_TO_TINYUF2_BOOTLOADER_fnptr},
+    {GRID_LUA_FNC_G_RESTART_TO_ROM_BOOTLOADER_short, GRID_LUA_FNC_G_RESTART_TO_ROM_BOOTLOADER_fnptr},
+    {GRID_LUA_FNC_G_BOOTLOADER_INFO_short, GRID_LUA_FNC_G_BOOTLOADER_INFO_fnptr},
     {GRID_LUA_FNC_G_POTMETER_CALIBRATION_GET_short, GRID_LUA_FNC_G_POTMETER_CALIBRATION_GET_fnptr},
     {GRID_LUA_FNC_G_POTMETER_CENTER_SET_short, GRID_LUA_FNC_G_POTMETER_CENTER_SET_fnptr},
     {GRID_LUA_FNC_G_POTMETER_DETENT_SET_short, GRID_LUA_FNC_G_POTMETER_DETENT_SET_fnptr},

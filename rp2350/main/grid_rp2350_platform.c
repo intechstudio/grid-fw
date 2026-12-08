@@ -6,7 +6,10 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "boot/picoboot_constants.h"
+#include "hardware/powman.h"
 #include "hardware/watchdog.h"
+#include "pico/bootrom.h"
 #include "pico/rand.h"
 #include "pico/stdlib.h"
 #include "pico/time.h"
@@ -16,6 +19,7 @@
 #include "grid_protocol.h"
 #include "grid_rp2350_uart.h"
 #include "grid_swsr.h"
+#include "grid_sys.h"
 #include "grid_ui.h"
 #include "grid_usb.h"
 
@@ -85,7 +89,38 @@ uint8_t grid_platform_get_random_8() { return (uint8_t)(get_rand_32() & 0xFF); }
 
 uint8_t grid_platform_get_reset_cause() { return watchdog_caused_reboot() ? 1 : 0; }
 
+uint8_t grid_platform_get_bootloader_scan_size(uint32_t* length) {
+
+  *length = 0x8000; // 32K
+  return 1;
+}
+
+uint8_t grid_platform_bootloader_flash_read(uint32_t offset, uint8_t* dst, uint32_t len) {
+  memcpy(dst, (const void*)(0x10000000 + offset), len);
+  return 1;
+}
+
 void grid_platform_system_reset() { watchdog_reboot(0, 0, 0); }
+
+#define GRID_RP2350_BOOTLOADER_DBL_TAP_MAGIC 0xf01669ef
+
+uint8_t grid_platform_system_reset_to_tinyuf2_bootloader() {
+
+  if (grid_sys_get_bootloader_info(&grid_sys_state) == NULL) {
+    return 0;
+  }
+
+  powman_hw->scratch[0] = GRID_RP2350_BOOTLOADER_DBL_TAP_MAGIC;
+  rom_reboot(REBOOT2_FLAG_REBOOT_TYPE_NORMAL, 10, 0, 0);
+
+  return 1; // unreached
+}
+
+uint8_t grid_platform_system_reset_to_rom_bootloader() {
+
+  reset_usb_boot(0, 0);
+  return 1; // unreached
+}
 
 void* grid_platform_allocate_volatile(size_t size) {
 
