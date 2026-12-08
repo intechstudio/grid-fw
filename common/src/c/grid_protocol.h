@@ -442,6 +442,11 @@
 #define GRID_LUA_FNC_G_FILESYSTEM_CAT_human "readfile"
 #define GRID_LUA_FNC_G_FILESYSTEM_CAT_fnptr l_grid_cat
 
+#define GRID_LUA_FNC_G_FILESYSTEM_CRC32_short "gfcrc"
+#define GRID_LUA_FNC_G_FILESYSTEM_CRC32_human "file_crc32"
+#define GRID_LUA_FNC_G_FILESYSTEM_CRC32_fnptr l_grid_file_crc32
+#define GRID_LUA_FNC_G_FILESYSTEM_CRC32_usage "file_crc32(path) Returns the CRC-32 (IEEE 802.3) of the file at the given LittleFS path, or nil plus an error message."
+
 #define GRID_LUA_FNC_G_ELEMENT_COUNT_short "gec"
 #define GRID_LUA_FNC_G_ELEMENT_COUNT_human "element_count"
 #define GRID_LUA_FNC_G_ELEMENT_COUNT_fnptr l_grid_element_count
@@ -548,6 +553,35 @@
 #define GRID_LUA_FNC_G_GUI_DRAW_AREA_FILLED_human "gui_draw_area_filled"
 #define GRID_LUA_FNC_G_GUI_DRAW_AREA_FILLED_fnptr l_grid_gui_draw_area_filled
 #define GRID_LUA_FNC_G_GUI_DRAW_AREA_FILLED_usage "gui_draw_area_filled(screen_index, x1, y1, x2, y2, {r, g, b}) Fills an area with the specified color, without alpha blending."
+
+#define GRID_LUA_FNC_G_GUI_DRAW_IMAGE_short "ggdim"
+#define GRID_LUA_FNC_G_GUI_DRAW_IMAGE_human "gui_draw_image"
+#define GRID_LUA_FNC_G_GUI_DRAW_IMAGE_fnptr l_grid_gui_draw_image
+#define GRID_LUA_FNC_G_GUI_DRAW_IMAGE_usage                                                                                                                                                            \
+  "gui_draw_image(screen_index, image_id_or_path, x, y) Decodes an embedded image (numeric id) or a LittleFS image file (string path) and draws it with its top-left corner at (x, y)."
+
+#define GRID_LUA_FNC_G_LOAD_FILE_short "gflf"
+#define GRID_LUA_FNC_G_LOAD_FILE_human "load_file"
+#define GRID_LUA_FNC_G_LOAD_FILE_fnptr l_grid_load_file
+#define GRID_LUA_FNC_G_LOAD_FILE_usage "load_file(path) Reads a LittleFS file into a PSRAM-backed handle. Returns the handle, or nil plus an error message."
+
+#define GRID_LUA_FNC_G_DECODE_IMAGE_FROM_FILE_short "gdif"
+#define GRID_LUA_FNC_G_DECODE_IMAGE_FROM_FILE_human "decode_image_from_file"
+#define GRID_LUA_FNC_G_DECODE_IMAGE_FROM_FILE_fnptr l_grid_decode_image_from_file
+#define GRID_LUA_FNC_G_DECODE_IMAGE_FROM_FILE_usage                                                                                                                                                    \
+  "decode_image_from_file(file_handle) Decodes a handle returned by load_file into a decoded-pixel handle. Returns the handle, or nil plus an error message."
+
+#define GRID_LUA_FNC_G_GUI_DRAW_DECODE_IMAGE_short "ggddi"
+#define GRID_LUA_FNC_G_GUI_DRAW_DECODE_IMAGE_human "gui_draw_decode_image"
+#define GRID_LUA_FNC_G_GUI_DRAW_DECODE_IMAGE_fnptr l_grid_gui_draw_decode_image
+#define GRID_LUA_FNC_G_GUI_DRAW_DECODE_IMAGE_usage                                                                                                                                                     \
+  "gui_draw_decode_image(screen_index, file_handle, x, y) Decodes a load_file handle and draws it at (x, y), without re-reading it from LittleFS. Returns true, or nil plus an error message."
+
+#define GRID_LUA_FNC_G_GUI_DRAW_BLIT_IMAGE_short "ggdbi"
+#define GRID_LUA_FNC_G_GUI_DRAW_BLIT_IMAGE_human "gui_draw_blit_image"
+#define GRID_LUA_FNC_G_GUI_DRAW_BLIT_IMAGE_fnptr l_grid_gui_draw_blit_image
+#define GRID_LUA_FNC_G_GUI_DRAW_BLIT_IMAGE_usage                                                                                                                                                       \
+  "gui_draw_blit_image(screen_index, image_handle, x, y) Draws an already-decoded decode_image_from_file handle at (x, y), without decoding again. Returns true, or nil plus an error message."
 
 #define GRID_LUA_FNC_G_GUI_DRAW_DEMO_short "ggdd"
 #define GRID_LUA_FNC_G_GUI_DRAW_DEMO_human "gui_draw_demo"
