@@ -17,7 +17,7 @@
 
 #define GRID_PROTOCOL_VERSION_MAJOR 1
 #define GRID_PROTOCOL_VERSION_MINOR 5
-#define GRID_PROTOCOL_VERSION_PATCH 5
+#define GRID_PROTOCOL_VERSION_PATCH 8
 
 // must not change because it would break profiles
 #define GRID_PARAMETER_ELEMENT_SYSTEM 0
@@ -86,6 +86,7 @@
 #define GRID_MODULE_OCTV_ND_RevH 219
 
 #define GRID_MODULE_ZONA_RevH 161
+#define GRID_MODULE_ZONA_RevI 166
 
 #define GRID_MODULE_TEK1_RevA 225
 #define GRID_MODULE_TEK2_RevA 17
@@ -112,6 +113,9 @@
 #define GRID_MODULE_BU16_RevI 134
 #define GRID_MODULE_EF44_RevI 38
 #define GRID_MODULE_EF44_ND_RevI 46
+#define GRID_MODULE_PO16_RevI 6
+#define GRID_MODULE_PO16_CD_RevI 14
+#define GRID_MODULE_ZONA_RevI 166
 
 #define GRID_PARAMETER_HEARTBEATINTERVAL_us 250000
 #define GRID_PARAMETER_PINGINTERVAL_us 100000
@@ -121,6 +125,8 @@
 #define GRID_PARAMETER_UICOOLDOWN_us 10000
 
 #define GRID_PARAMETER_DRAWTRIGGER_us 25000
+
+#define GRID_PARAMETER_MAPMODE_TIMEOUT_us 250000
 
 #define GRID_PARAMETER_UART_baudrate 2000000ul
 
@@ -318,6 +324,10 @@
 #define GRID_LUA_FNC_G_RANDOM_short "grnd"
 #define GRID_LUA_FNC_G_RANDOM_human "random8"
 #define GRID_LUA_FNC_G_RANDOM_fnptr l_grid_random8
+
+#define GRID_LUA_FNC_G_MICROS_short "gmicros"
+#define GRID_LUA_FNC_G_MICROS_human "micros"
+#define GRID_LUA_FNC_G_MICROS_fnptr l_grid_rtc_get_micros
 
 #define GRID_LUA_FNC_G_HWCFG_short "ghwcfg"
 #define GRID_LUA_FNC_G_HWCFG_human "hardware_configuration"
@@ -857,7 +867,43 @@
 #define GRID_LUA_FNC_T_TOUCH_Y_VALUE_short "tyv"
 #define GRID_LUA_FNC_T_TOUCH_Y_VALUE_human "touch_y_value"
 
-#define GRID_LUA_FNC_T_LIST_length 11
+#define GRID_LUA_FNC_T_GESTURE1_ID_index 11
+#define GRID_LUA_FNC_T_GESTURE1_ID_short "g1id"
+#define GRID_LUA_FNC_T_GESTURE1_ID_human "gesture1_id"
+
+#define GRID_LUA_FNC_T_GESTURE1_EVENT_index 12
+#define GRID_LUA_FNC_T_GESTURE1_EVENT_short "g1ev"
+#define GRID_LUA_FNC_T_GESTURE1_EVENT_human "gesture1_event"
+
+#define GRID_LUA_FNC_T_GESTURE1_X_VALUE_index 13
+#define GRID_LUA_FNC_T_GESTURE1_X_VALUE_short "g1xv"
+#define GRID_LUA_FNC_T_GESTURE1_X_VALUE_human "gesture1_x_value"
+
+#define GRID_LUA_FNC_T_GESTURE1_Y_VALUE_index 14
+#define GRID_LUA_FNC_T_GESTURE1_Y_VALUE_short "g1yv"
+#define GRID_LUA_FNC_T_GESTURE1_Y_VALUE_human "gesture1_y_value"
+
+#define GRID_LUA_FNC_T_GESTURE1_DIR_index 15
+#define GRID_LUA_FNC_T_GESTURE1_DIR_short "g1dr"
+#define GRID_LUA_FNC_T_GESTURE1_DIR_human "gesture1_dir"
+
+#define GRID_LUA_FNC_T_GESTURE1_DIST_index 16
+#define GRID_LUA_FNC_T_GESTURE1_DIST_short "g1ds"
+#define GRID_LUA_FNC_T_GESTURE1_DIST_human "gesture1_dist"
+
+#define GRID_LUA_FNC_T_TOUCH_A_MIN_index 17
+#define GRID_LUA_FNC_T_TOUCH_A_MIN_short "tami"
+#define GRID_LUA_FNC_T_TOUCH_A_MIN_human "touch_a_min"
+
+#define GRID_LUA_FNC_T_TOUCH_A_MAX_index 18
+#define GRID_LUA_FNC_T_TOUCH_A_MAX_short "tama"
+#define GRID_LUA_FNC_T_TOUCH_A_MAX_human "touch_a_max"
+
+#define GRID_LUA_FNC_T_TOUCH_A_VALUE_index 19
+#define GRID_LUA_FNC_T_TOUCH_A_VALUE_short "tav"
+#define GRID_LUA_FNC_T_TOUCH_A_VALUE_human "touch_a_value"
+
+#define GRID_LUA_FNC_T_LIST_length 20
 
 // ========================= UI EVENT HANDLER FUNCTIONS =========================== //
 
