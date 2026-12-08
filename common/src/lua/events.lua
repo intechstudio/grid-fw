@@ -17,8 +17,24 @@ _events_process = function(eleidx, evestr)
   end
   for i = 0, #ele do
     if ele[i].type == "touch" then
-      if ele[i]:touch_pop() and ele[i].touch_cb then
-        ele[i]:touch_cb(ele[i]:tid(), ele[i]:tev(), ele[i]:txv(), ele[i]:tyv())
+      while ele[i]:touch_pop() and ele[i].touch_cb do
+        ele[i]:touch_cb(
+          ele[i]:tid(),
+          ele[i]:tev(),
+          ele[i]:txv(),
+          ele[i]:tyv(),
+          ele[i]:tav()
+        )
+      end
+      while ele[i]:gesture1_pop() and ele[i].gesture1_cb do
+        ele[i]:gesture1_cb(
+          ele[i]:g1id(),
+          ele[i]:g1ev(),
+          ele[i]:g1xv(),
+          ele[i]:g1yv(),
+          ele[i]:g1dr(),
+          ele[i]:g1ds()
+        )
       end
     end
   end
