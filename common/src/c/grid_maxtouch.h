@@ -166,6 +166,7 @@ typedef void (*grid_maxtouch_async_cb_t)(bool success, void* user);
 
 typedef void (*grid_process_touch_t)(struct touchinfo_t*);
 typedef void (*grid_process_gesture1_t)(struct gesture1info_t*);
+typedef void (*grid_process_gesture2_t)(struct gesture2info_t*);
 
 struct grid_maxtouch_model {
 
@@ -173,13 +174,14 @@ struct grid_maxtouch_model {
 
   grid_process_touch_t process_touch;
   grid_process_gesture1_t process_gesture1;
+  grid_process_gesture2_t process_gesture2;
 
   proto_pt_t touch_pt;
 };
 
 extern struct grid_maxtouch_model grid_maxtouch_state;
 
-void grid_maxtouch_init(struct grid_maxtouch_model* maxtouch, grid_process_touch_t process_touch, grid_process_gesture1_t process_gesture1);
+void grid_maxtouch_init(struct grid_maxtouch_model* maxtouch, grid_process_touch_t process_touch, grid_process_gesture1_t process_gesture1, grid_process_gesture2_t process_gesture2);
 
 uint32_t grid_maxtouch_calculate_crc(uint8_t* base, off_t start_off, off_t end_off);
 

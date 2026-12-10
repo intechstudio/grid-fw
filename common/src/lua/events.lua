@@ -36,6 +36,17 @@ _events_process = function(eleidx, evestr)
           ele[i]:g1ds()
         )
       end
+      while ele[i]:gesture2_pop() and ele[i].gesture2_cb do
+        ele[i]:gesture2_cb(
+          ele[i]:g2pi(),
+          ele[i]:g2ro(),
+          ele[i]:g2st(),
+          ele[i]:g2xv(),
+          ele[i]:g2yv(),
+          ele[i]:g2dr(),
+          ele[i]:g2ds()
+        )
+      end
     end
   end
   _events_clear()

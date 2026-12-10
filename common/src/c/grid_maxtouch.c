@@ -12,13 +12,15 @@
 
 GRID_DRAM_ATTR struct grid_maxtouch_model grid_maxtouch_state;
 
-void grid_maxtouch_init(struct grid_maxtouch_model* maxtouch, grid_process_touch_t process_touch, grid_process_gesture1_t process_gesture1) {
+void grid_maxtouch_init(struct grid_maxtouch_model* maxtouch, grid_process_touch_t process_touch, grid_process_gesture1_t process_gesture1, grid_process_gesture2_t process_gesture2) {
 
   assert(process_touch);
   assert(process_gesture1);
+  assert(process_gesture2);
 
   maxtouch->process_touch = process_touch;
   maxtouch->process_gesture1 = process_gesture1;
+  maxtouch->process_gesture2 = process_gesture2;
 
   PT_INIT(&maxtouch->touch_pt);
 }
@@ -267,7 +269,16 @@ void grid_maxtouch_proc_t27(struct mxt_data* data, uint8_t* msg) {
 
   int id = msg[0] - data->T27_rid_min;
 
-	grid_platform_printf("T27 id %d\n", id);
+  struct gesture2info_t info = (struct gesture2info_t){
+      .pinch = msg[1] >> 5 & 0x1,
+      .rotate = msg[1] >> 6 & 0x1,
+      .stretch = msg[1] >> 7 & 0x1,
+      .x = msg[2] << 4 | (msg[4] & 0xf0) >> 4 | (msg[8] & 0xf0) << 8,
+      .y = msg[3] << 4 | (msg[4] & 0x0f) >> 4 | (msg[8] & 0x0f) << 8,
+      .dir = 255 - msg[5],
+      .dist = msg[7] << 8 | msg[6],
+  };
+  grid_maxtouch_state.process_gesture2(&info);
 }
 
 void grid_maxtouch_proc_t100(struct mxt_data* data, uint8_t* msg) {
@@ -317,8 +328,6 @@ void grid_maxtouch_proc_message(struct mxt_data* data, uint8_t* msg) {
   if (report_id == MXT_RPTID_NOMSG) {
     return;
   }
-
-	grid_platform_printf("rid %2d\n", report_id);
 
   if (report_id == data->T6_reportid) {
     grid_maxtouch_proc_t6(data, msg);
