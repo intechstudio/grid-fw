@@ -575,6 +575,21 @@
 #define GRID_LUA_FNC_G_ACTION_SET_usage                                                                                                                                                                \
   "action_set(element, event, path) Sets the script to be executed upon an event for the given element. The path argument should be a path to a file for a custom script."
 
+#define GRID_LUA_FNC_G_GESTURE_ANGLE_DELTA_short "gad"
+#define GRID_LUA_FNC_G_GESTURE_ANGLE_DELTA_human "gesture_angle_delta"
+#define GRID_LUA_FNC_G_GESTURE_ANGLE_DELTA_fnptr l_grid_gesture_angle_delta
+#define GRID_LUA_FNC_G_GESTURE_ANGLE_DELTA_usage "gesture_angle_delta(a1, a2) Calculates the 8-bit signed difference between two unsigned 8-bit gesture angles."
+
+#define GRID_LUA_FNC_G_GESTURE_ANGLE_RADIAN_short "gara"
+#define GRID_LUA_FNC_G_GESTURE_ANGLE_RADIAN_human "gesture_angle_radian"
+#define GRID_LUA_FNC_G_GESTURE_ANGLE_RADIAN_fnptr l_grid_gesture_angle_radian
+#define GRID_LUA_FNC_G_GESTURE_ANGLE_RADIAN_usage "gesture_angle_radian(angle) Converts an 8-bit gesture angle into radians."
+
+#define GRID_LUA_FNC_G_GESTURE_ANGLE_DEGREE_short "gade"
+#define GRID_LUA_FNC_G_GESTURE_ANGLE_DEGREE_human "gesture_angle_degree"
+#define GRID_LUA_FNC_G_GESTURE_ANGLE_DEGREE_fnptr l_grid_gesture_angle_degree
+#define GRID_LUA_FNC_G_GESTURE_ANGLE_DEGREE_usage "gesture_angle_degree(angle) Converts an 8-bit gesture angle into degrees."
+
 // ========================= UI ELEMENT VARIABLES =========================== //
 
 #define GRID_LUA_FNC_B_ELEMENT_INDEX_index 0
@@ -908,7 +923,35 @@
 #define GRID_LUA_FNC_T_TOUCH_A_VALUE_short "tav"
 #define GRID_LUA_FNC_T_TOUCH_A_VALUE_human "touch_a_value"
 
-#define GRID_LUA_FNC_T_LIST_length 20
+#define GRID_LUA_FNC_T_GESTURE2_PINCH_index 20
+#define GRID_LUA_FNC_T_GESTURE2_PINCH_short "g2pi"
+#define GRID_LUA_FNC_T_GESTURE2_PINCH_human "gesture2_pinch"
+
+#define GRID_LUA_FNC_T_GESTURE2_ROTATE_index 21
+#define GRID_LUA_FNC_T_GESTURE2_ROTATE_short "g2ro"
+#define GRID_LUA_FNC_T_GESTURE2_ROTATE_human "gesture2_rotate"
+
+#define GRID_LUA_FNC_T_GESTURE2_STRETCH_index 22
+#define GRID_LUA_FNC_T_GESTURE2_STRETCH_short "g2st"
+#define GRID_LUA_FNC_T_GESTURE2_STRETCH_human "gesture2_stretch"
+
+#define GRID_LUA_FNC_T_GESTURE2_X_VALUE_index 23
+#define GRID_LUA_FNC_T_GESTURE2_X_VALUE_short "g2xv"
+#define GRID_LUA_FNC_T_GESTURE2_X_VALUE_human "gesture2_x_value"
+
+#define GRID_LUA_FNC_T_GESTURE2_Y_VALUE_index 24
+#define GRID_LUA_FNC_T_GESTURE2_Y_VALUE_short "g2yv"
+#define GRID_LUA_FNC_T_GESTURE2_Y_VALUE_human "gesture2_y_value"
+
+#define GRID_LUA_FNC_T_GESTURE2_DIR_index 25
+#define GRID_LUA_FNC_T_GESTURE2_DIR_short "g2dr"
+#define GRID_LUA_FNC_T_GESTURE2_DIR_human "gesture2_dir"
+
+#define GRID_LUA_FNC_T_GESTURE2_DIST_index 26
+#define GRID_LUA_FNC_T_GESTURE2_DIST_short "g2ds"
+#define GRID_LUA_FNC_T_GESTURE2_DIST_human "gesture2_dist"
+
+#define GRID_LUA_FNC_T_LIST_length 27
 
 // ========================= UI EVENT HANDLER FUNCTIONS =========================== //
 

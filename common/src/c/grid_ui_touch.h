@@ -32,6 +32,16 @@ struct gesture1info_t {
   uint16_t dist;
 };
 
+struct gesture2info_t {
+  uint8_t pinch;
+  uint8_t rotate;
+  uint8_t stretch;
+  uint16_t x;
+  uint16_t y;
+  uint8_t dir;
+  uint16_t dist;
+};
+
 struct grid_ui_touch_state {
   struct grid_ui_element* parent;
   uint8_t adc_bit_depth;
@@ -50,6 +60,8 @@ struct grid_ui_touch_state {
   struct grid_swsr_t touch_swsr;
   struct gesture1info_t gesture1_info;
   struct grid_swsr_t gesture1_swsr;
+  struct gesture2info_t gesture2_info;
+  struct grid_swsr_t gesture2_swsr;
 };
 
 void grid_ui_touch_state_init(struct grid_ui_touch_state* state, uint8_t adc_bit_depth);
@@ -63,7 +75,8 @@ void grid_ui_element_touch_template_parameter_init(struct grid_ui_template_buffe
 static inline struct grid_ui_touch_state* grid_ui_touch_get_state(struct grid_ui_element* ele) { return (struct grid_ui_touch_state*)ele->primary_state; }
 
 void grid_ui_touch_store_input(struct grid_ui_touch_state* state, struct touchinfo_t info);
-void grid_ui_touch_store_gesture(struct grid_ui_touch_state* state, struct gesture1info_t info);
+void grid_ui_touch_store_gesture1(struct grid_ui_touch_state* state, struct gesture1info_t info);
+void grid_ui_touch_store_gesture2(struct grid_ui_touch_state* state, struct gesture2info_t info);
 
 // clang-format off
 

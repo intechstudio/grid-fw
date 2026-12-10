@@ -91,6 +91,10 @@ extern void grid_platform_delay_ms(uint32_t delay_milliseconds);
 
 /*static*/ int l_grid_action_set(lua_State* L);
 
+/*static*/ int l_grid_gesture_angle_delta(lua_State* L);
+/*static*/ int l_grid_gesture_angle_radian(lua_State* L);
+/*static*/ int l_grid_gesture_angle_degree(lua_State* L);
+
 int GRID_LUA_FNC_GSV_NAME(0)(lua_State*);
 int GRID_LUA_FNC_GSV_NAME(1)(lua_State*);
 int GRID_LUA_FNC_GSV_NAME(2)(lua_State*);
@@ -111,6 +115,13 @@ int GRID_LUA_FNC_GSV_NAME(16)(lua_State*);
 int GRID_LUA_FNC_GSV_NAME(17)(lua_State*);
 int GRID_LUA_FNC_GSV_NAME(18)(lua_State*);
 int GRID_LUA_FNC_GSV_NAME(19)(lua_State*);
+int GRID_LUA_FNC_GSV_NAME(20)(lua_State*);
+int GRID_LUA_FNC_GSV_NAME(21)(lua_State*);
+int GRID_LUA_FNC_GSV_NAME(22)(lua_State*);
+int GRID_LUA_FNC_GSV_NAME(23)(lua_State*);
+int GRID_LUA_FNC_GSV_NAME(24)(lua_State*);
+int GRID_LUA_FNC_GSV_NAME(25)(lua_State*);
+int GRID_LUA_FNC_GSV_NAME(26)(lua_State*);
 
 int GRID_LUA_FNC_GTV_NAME(0)(lua_State*);
 int GRID_LUA_FNC_GTV_NAME(1)(lua_State*);
@@ -132,6 +143,13 @@ int GRID_LUA_FNC_GTV_NAME(16)(lua_State*);
 int GRID_LUA_FNC_GTV_NAME(17)(lua_State*);
 int GRID_LUA_FNC_GTV_NAME(18)(lua_State*);
 int GRID_LUA_FNC_GTV_NAME(19)(lua_State*);
+int GRID_LUA_FNC_GTV_NAME(20)(lua_State*);
+int GRID_LUA_FNC_GTV_NAME(21)(lua_State*);
+int GRID_LUA_FNC_GTV_NAME(22)(lua_State*);
+int GRID_LUA_FNC_GTV_NAME(23)(lua_State*);
+int GRID_LUA_FNC_GTV_NAME(24)(lua_State*);
+int GRID_LUA_FNC_GTV_NAME(25)(lua_State*);
+int GRID_LUA_FNC_GTV_NAME(26)(lua_State*);
 
 int GRID_LUA_FNC_META_NAME(gtt)(lua_State*);
 int GRID_LUA_FNC_META_NAME(gtp)(lua_State*);

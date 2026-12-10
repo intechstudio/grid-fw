@@ -25,6 +25,7 @@
 #define MXT_GEN_COMMAND_T6 6
 #define MXT_GEN_POWER_T7 7
 #define MXT_PROCI_ONETOUCH_T24 24
+#define MXT_PROCI_TWOTOUCH_T27 27
 #define MXT_SPT_MESSAGECOUNT_T44 44
 #define MXT_GEN_DYNAMICCONFIGURATIONCONTAINER_T71 71
 #define MXT_TOUCH_MULTITOUCHSCREEN_T100 100
@@ -145,6 +146,8 @@ struct mxt_data {
   uint16_t T7_address;
   uint8_t T24_rid_min;
   uint8_t T24_rid_max;
+  uint8_t T27_rid_min;
+  uint8_t T27_rid_max;
   uint16_t T44_address;
   uint16_t T71_address;
   uint8_t T100_rid_min;
@@ -163,6 +166,7 @@ typedef void (*grid_maxtouch_async_cb_t)(bool success, void* user);
 
 typedef void (*grid_process_touch_t)(struct touchinfo_t*);
 typedef void (*grid_process_gesture1_t)(struct gesture1info_t*);
+typedef void (*grid_process_gesture2_t)(struct gesture2info_t*);
 
 struct grid_maxtouch_model {
 
@@ -170,13 +174,14 @@ struct grid_maxtouch_model {
 
   grid_process_touch_t process_touch;
   grid_process_gesture1_t process_gesture1;
+  grid_process_gesture2_t process_gesture2;
 
   proto_pt_t touch_pt;
 };
 
 extern struct grid_maxtouch_model grid_maxtouch_state;
 
-void grid_maxtouch_init(struct grid_maxtouch_model* maxtouch, grid_process_touch_t process_touch, grid_process_gesture1_t process_gesture1);
+void grid_maxtouch_init(struct grid_maxtouch_model* maxtouch, grid_process_touch_t process_touch, grid_process_gesture1_t process_gesture1, grid_process_gesture2_t process_gesture2);
 
 uint32_t grid_maxtouch_calculate_crc(uint8_t* base, off_t start_off, off_t end_off);
 

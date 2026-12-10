@@ -15,6 +15,8 @@ GRID_LUA_FNC_ELEMENT_POP(touch_pop, struct grid_ui_touch_state, touch_swsr, touc
 
 GRID_LUA_FNC_ELEMENT_POP(gesture1_pop, struct grid_ui_touch_state, gesture1_swsr, gesture1_info)
 
+GRID_LUA_FNC_ELEMENT_POP(gesture2_pop, struct grid_ui_touch_state, gesture2_swsr, gesture2_info)
+
 int touch_get(lua_State* L) {
 
   struct grid_ui_touch_state* state = grid_ui_lua_element_address(L, 1)->primary_state;
@@ -34,6 +36,13 @@ int touch_get(lua_State* L) {
     GRID_LUA_GETV_CASE(GRID_LUA_FNC_T_GESTURE1_DIR_index, state->gesture1_info.dir)
     GRID_LUA_GETV_CASE(GRID_LUA_FNC_T_GESTURE1_DIST_index, state->gesture1_info.dist)
     GRID_LUA_GETV_CASE(GRID_LUA_FNC_T_TOUCH_A_VALUE_index, state->touch_value.a)
+    GRID_LUA_GETV_CASE(GRID_LUA_FNC_T_GESTURE2_PINCH_index, state->gesture2_info.pinch)
+    GRID_LUA_GETV_CASE(GRID_LUA_FNC_T_GESTURE2_ROTATE_index, state->gesture2_info.rotate)
+    GRID_LUA_GETV_CASE(GRID_LUA_FNC_T_GESTURE2_STRETCH_index, state->gesture2_info.stretch)
+    GRID_LUA_GETV_CASE(GRID_LUA_FNC_T_GESTURE2_X_VALUE_index, state->gesture2_info.x)
+    GRID_LUA_GETV_CASE(GRID_LUA_FNC_T_GESTURE2_Y_VALUE_index, state->gesture2_info.y)
+    GRID_LUA_GETV_CASE(GRID_LUA_FNC_T_GESTURE2_DIR_index, state->gesture2_info.dir)
+    GRID_LUA_GETV_CASE(GRID_LUA_FNC_T_GESTURE2_DIST_index, state->gesture2_info.dist)
   default:
     luaL_argcheck(L, false, 2, "inaccessible");
   }
@@ -79,6 +88,13 @@ const luaL_Reg GRID_LUA_T_INDEX_META[] = {{GRID_LUA_FNC_T_ELEMENT_INDEX_short, X
                                           {GRID_LUA_FNC_T_TOUCH_A_MIN_short, XAFTERX(GRID_LUA_FNC_GSV_NAME, GRID_LUA_FNC_T_TOUCH_A_MIN_index)},
                                           {GRID_LUA_FNC_T_TOUCH_A_MAX_short, XAFTERX(GRID_LUA_FNC_GSV_NAME, GRID_LUA_FNC_T_TOUCH_A_MAX_index)},
                                           {GRID_LUA_FNC_T_TOUCH_A_VALUE_short, XAFTERX(GRID_LUA_FNC_GSV_NAME, GRID_LUA_FNC_T_TOUCH_A_VALUE_index)},
+                                          {GRID_LUA_FNC_T_GESTURE2_PINCH_short, XAFTERX(GRID_LUA_FNC_GSV_NAME, GRID_LUA_FNC_T_GESTURE2_PINCH_index)},
+                                          {GRID_LUA_FNC_T_GESTURE2_ROTATE_short, XAFTERX(GRID_LUA_FNC_GSV_NAME, GRID_LUA_FNC_T_GESTURE2_ROTATE_index)},
+                                          {GRID_LUA_FNC_T_GESTURE2_STRETCH_short, XAFTERX(GRID_LUA_FNC_GSV_NAME, GRID_LUA_FNC_T_GESTURE2_STRETCH_index)},
+                                          {GRID_LUA_FNC_T_GESTURE2_X_VALUE_short, XAFTERX(GRID_LUA_FNC_GSV_NAME, GRID_LUA_FNC_T_GESTURE2_X_VALUE_index)},
+                                          {GRID_LUA_FNC_T_GESTURE2_Y_VALUE_short, XAFTERX(GRID_LUA_FNC_GSV_NAME, GRID_LUA_FNC_T_GESTURE2_Y_VALUE_index)},
+                                          {GRID_LUA_FNC_T_GESTURE2_DIR_short, XAFTERX(GRID_LUA_FNC_GSV_NAME, GRID_LUA_FNC_T_GESTURE2_DIR_index)},
+                                          {GRID_LUA_FNC_T_GESTURE2_DIST_short, XAFTERX(GRID_LUA_FNC_GSV_NAME, GRID_LUA_FNC_T_GESTURE2_DIST_index)},
                                           {GRID_LUA_FNC_G_TIMER_START_short, XAFTERX(GRID_LUA_FNC_META_NAME, gtt)},
                                           {GRID_LUA_FNC_G_TIMER_STOP_short, XAFTERX(GRID_LUA_FNC_META_NAME, gtp)},
                                           {GRID_LUA_FNC_G_EVENT_TRIGGER_short, XAFTERX(GRID_LUA_FNC_META_NAME, get)},
@@ -86,6 +102,7 @@ const luaL_Reg GRID_LUA_T_INDEX_META[] = {{GRID_LUA_FNC_T_ELEMENT_INDEX_short, X
                                           {GRID_LUA_FNC_G_ELEMENTNAME_GET_short, XAFTERX(GRID_LUA_FNC_META_NAME, ggen)},
                                           {"touch_pop", touch_pop},
                                           {"gesture1_pop", gesture1_pop},
+                                          {"gesture2_pop", gesture2_pop},
                                           {"getv", touch_get},
                                           {"setv", touch_set},
                                           {NULL, NULL}};
@@ -93,7 +110,8 @@ const luaL_Reg GRID_LUA_T_INDEX_META[] = {{GRID_LUA_FNC_T_ELEMENT_INDEX_short, X
 void grid_ui_touch_state_alloc(struct grid_ui_touch_state* state) {
 
   assert(grid_swsr_malloc(&state->touch_swsr, 10 * sizeof(state->touch_value)) == 0);
-  assert(grid_swsr_malloc(&state->gesture1_swsr, 8 * sizeof(state->gesture1_info)) == 0);
+  assert(grid_swsr_malloc(&state->gesture1_swsr, 4 * sizeof(state->gesture1_info)) == 0);
+  assert(grid_swsr_malloc(&state->gesture2_swsr, 4 * sizeof(state->gesture2_info)) == 0);
 }
 
 void grid_ui_touch_state_reset(struct grid_ui_touch_state* state) {
@@ -117,8 +135,9 @@ bool grid_ui_touch_state_any(struct grid_ui_touch_state* state) {
 
   bool touch_any = grid_swsr_readable(&state->touch_swsr, sizeof(state->touch_value));
   bool gesture1_any = grid_swsr_readable(&state->gesture1_swsr, sizeof(state->gesture1_info));
+  bool gesture2_any = grid_swsr_readable(&state->gesture2_swsr, sizeof(state->gesture2_info));
 
-  return touch_any || gesture1_any;
+  return touch_any || gesture1_any || gesture2_any;
 }
 
 void grid_ui_element_touch_init(struct grid_ui_element* ele) {
@@ -190,9 +209,16 @@ void grid_ui_touch_store_input(struct grid_ui_touch_state* state, struct touchin
   }
 }
 
-void grid_ui_touch_store_gesture(struct grid_ui_touch_state* state, struct gesture1info_t info) {
+void grid_ui_touch_store_gesture1(struct grid_ui_touch_state* state, struct gesture1info_t info) {
 
   if (grid_swsr_writable(&state->gesture1_swsr, sizeof(state->gesture1_info))) {
     grid_swsr_write(&state->gesture1_swsr, &info, sizeof(state->gesture1_info));
+  }
+}
+
+void grid_ui_touch_store_gesture2(struct grid_ui_touch_state* state, struct gesture2info_t info) {
+
+  if (grid_swsr_writable(&state->gesture2_swsr, sizeof(state->gesture2_info))) {
+    grid_swsr_write(&state->gesture2_swsr, &info, sizeof(state->gesture2_info));
   }
 }

@@ -2216,6 +2216,75 @@ int l_grid_action_set(lua_State* L) {
   return 0;
 }
 
+/*static*/ int l_grid_gesture_angle_delta(lua_State* L) {
+
+  int nargs = lua_gettop(L);
+
+  if (nargs != 2) {
+    // error
+    grid_lua_append_stde(&grid_lua_state, "#invalidParams");
+    return 0;
+  }
+
+  if (!lua_isinteger(L, 1)) {
+    grid_lua_append_stde(&grid_lua_state, "#invalidParams");
+    return 0;
+  }
+  int angle1 = lua_tointeger(L, 1);
+
+  if (!lua_isinteger(L, 2)) {
+    grid_lua_append_stde(&grid_lua_state, "#invalidParams");
+    return 0;
+  }
+  int angle2 = lua_tointeger(L, 2);
+
+  lua_pushinteger(L, (int8_t)((uint8_t)angle1 - (uint8_t)angle2));
+
+  return 1;
+}
+
+/*static*/ int l_grid_gesture_angle_radian(lua_State* L) {
+
+  int nargs = lua_gettop(L);
+
+  if (nargs != 1) {
+    // error
+    grid_lua_append_stde(&grid_lua_state, "#invalidParams");
+    return 0;
+  }
+
+  if (!lua_isinteger(L, 1)) {
+    grid_lua_append_stde(&grid_lua_state, "#invalidParams");
+    return 0;
+  }
+  int angle = lua_tointeger(L, 1);
+
+  lua_pushnumber(L, angle * 2 / (double)256);
+
+  return 1;
+}
+
+/*static*/ int l_grid_gesture_angle_degree(lua_State* L) {
+
+  int nargs = lua_gettop(L);
+
+  if (nargs != 1) {
+    // error
+    grid_lua_append_stde(&grid_lua_state, "#invalidParams");
+    return 0;
+  }
+
+  if (!lua_isinteger(L, 1)) {
+    grid_lua_append_stde(&grid_lua_state, "#invalidParams");
+    return 0;
+  }
+  int angle = lua_tointeger(L, 1);
+
+  lua_pushnumber(L, angle * 360 / (double)256);
+
+  return 1;
+}
+
 GRID_LUA_FNC_GTV_DEFI(0)
 GRID_LUA_FNC_GTV_DEFI(1)
 GRID_LUA_FNC_GTV_DEFI(2)
@@ -2236,6 +2305,13 @@ GRID_LUA_FNC_GTV_DEFI(16)
 GRID_LUA_FNC_GTV_DEFI(17)
 GRID_LUA_FNC_GTV_DEFI(18)
 GRID_LUA_FNC_GTV_DEFI(19)
+GRID_LUA_FNC_GTV_DEFI(20)
+GRID_LUA_FNC_GTV_DEFI(21)
+GRID_LUA_FNC_GTV_DEFI(22)
+GRID_LUA_FNC_GTV_DEFI(23)
+GRID_LUA_FNC_GTV_DEFI(24)
+GRID_LUA_FNC_GTV_DEFI(25)
+GRID_LUA_FNC_GTV_DEFI(26)
 
 GRID_LUA_FNC_META_DEFI(gtt, l_grid_timer_start)
 GRID_LUA_FNC_META_DEFI(gtp, l_grid_timer_stop)
@@ -2321,6 +2397,10 @@ GRID_LUA_FNC_META_DEFI(ggen, l_grid_elementname_get)
     {GRID_LUA_FNC_G_LCD_SET_BACKLIGHT_short, GRID_LUA_FNC_G_LCD_SET_BACKLIGHT_fnptr},
 
     {GRID_LUA_FNC_G_ACTION_SET_short, GRID_LUA_FNC_G_ACTION_SET_fnptr},
+
+    {GRID_LUA_FNC_G_GESTURE_ANGLE_DELTA_short, GRID_LUA_FNC_G_GESTURE_ANGLE_DELTA_fnptr},
+    {GRID_LUA_FNC_G_GESTURE_ANGLE_RADIAN_short, GRID_LUA_FNC_G_GESTURE_ANGLE_RADIAN_fnptr},
+    {GRID_LUA_FNC_G_GESTURE_ANGLE_DEGREE_short, GRID_LUA_FNC_G_GESTURE_ANGLE_DEGREE_fnptr},
 
     {GRID_LUA_FNC_G_FILESYSTEM_LISTDIR_short, GRID_LUA_FNC_G_FILESYSTEM_LISTDIR_fnptr},
     {GRID_LUA_FNC_G_FILESYSTEM_CAT_short, GRID_LUA_FNC_G_FILESYSTEM_CAT_fnptr},
