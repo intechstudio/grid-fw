@@ -31,7 +31,7 @@ color_curve = function(c)
       (x[1] + z[1]) // 2,
       (x[2] + z[2]) // 2,
       (x[3] + z[3]) // 2,
-      (x[4] + z[4]) // 2,
+      (x[4] + z[4]) / 2,
     }
   elseif #c == 3 then
   end
