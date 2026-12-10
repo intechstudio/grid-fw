@@ -68,7 +68,9 @@ static void grid_utask_led(struct grid_utask_timer* timer) {
 
   struct grid_cal_leddiv* leddiv;
   if (grid_cal_channel_get(&grid_cal_state, 0, GRID_CAL_LEDDIV, (void**)&leddiv) == 0) {
-    divider = grid_cal_leddiv_get(leddiv);
+    if (leddiv) {
+      divider = grid_cal_leddiv_get(leddiv);
+    }
   }
 
   grid_led_tick(&grid_led_state);
