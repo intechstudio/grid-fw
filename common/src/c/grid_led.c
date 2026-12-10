@@ -198,14 +198,14 @@ void grid_led_tick(struct grid_led_model* led) {
 
       if (ledbuf->timeout) {
 
-        ledbuf->pha += ledbuf->fre;
-
         if (ledbuf->timeout == 1) {
           ledbuf->fre = 0;
         }
 
         --ledbuf->timeout;
       }
+
+      ledbuf->pha += ledbuf->fre;
     }
   }
 }
