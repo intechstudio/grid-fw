@@ -3,6 +3,7 @@
 
 #include <stdint.h>
 
+#include "grid_cal.h"
 #include "grid_protocol.h"
 #include "grid_ui.h"
 
@@ -44,6 +45,7 @@ struct gesture2info_t {
 struct grid_ui_touch_state {
   struct grid_ui_element* parent;
   uint8_t adc_bit_depth;
+  struct grid_cal_leddiv leddiv;
   int32_t prev_x[5];
   int32_t prev_y[5];
   int32_t prev_a[5];

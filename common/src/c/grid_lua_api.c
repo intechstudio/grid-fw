@@ -2090,6 +2090,32 @@ int l_grid_calibration_set(lua_State* L, enum grid_cal_type type) {
       }
 
     } break;
+    case GRID_CAL_LEDDIV: {
+
+      struct grid_cal_leddiv* leddiv;
+      if (grid_cal_channel_get(cal, i, GRID_CAL_LEDDIV, (void**)&leddiv)) {
+
+        grid_lua_append_stde(&grid_lua_state, "#indexOutOfRange");
+        lua_pop(L, 1);
+        return 0;
+      }
+
+      if (!leddiv) {
+        continue;
+      }
+
+      lua_pushinteger(L, i + 1);
+      lua_gettable(L, 1);
+      if (!lua_isinteger(L, -1)) {
+        grid_lua_append_stde(&grid_lua_state, "#invalidParams");
+        return 0;
+      }
+      int32_t div = lua_tointeger(L, -1);
+      lua_pop(L, 1);
+
+      leddiv->divider = div;
+
+    } break;
     default:
       assert(0);
       break;
@@ -2108,6 +2134,8 @@ int l_grid_range_calibration_set(lua_State* L) { return l_grid_calibration_set(L
 int l_grid_potmeter_center_set(lua_State* L) { return l_grid_calibration_set(L, GRID_CAL_CENTER); }
 
 int l_grid_potmeter_detent_set(lua_State* L) { return l_grid_calibration_set(L, GRID_CAL_DETENT); }
+
+int l_grid_led_divider_set(lua_State* L) { return l_grid_calibration_set(L, GRID_CAL_LEDDIV); }
 
 /*static*/ int l_grid_lcd_set_backlight(lua_State* L) {
 
@@ -2364,6 +2392,7 @@ GRID_LUA_FNC_META_DEFI(ggen, l_grid_elementname_get)
     {GRID_LUA_FNC_G_POTMETER_DETENT_SET_short, GRID_LUA_FNC_G_POTMETER_DETENT_SET_fnptr},
     {GRID_LUA_FNC_G_RANGE_CALIBRATION_GET_short, GRID_LUA_FNC_G_RANGE_CALIBRATION_GET_fnptr},
     {GRID_LUA_FNC_G_RANGE_CALIBRATION_SET_short, GRID_LUA_FNC_G_RANGE_CALIBRATION_SET_fnptr},
+    {GRID_LUA_FNC_G_LED_DIVIDER_SET_short, GRID_LUA_FNC_G_LED_DIVIDER_SET_fnptr},
 
     {GRID_LUA_FNC_G_LCD_SET_BACKLIGHT_short, GRID_LUA_FNC_G_LCD_SET_BACKLIGHT_fnptr},
 

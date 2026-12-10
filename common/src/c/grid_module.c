@@ -454,6 +454,7 @@ bool grid_module_zona_led_is_alert_all(uint8_t n) {
 
 void grid_module_zona_ui_init(struct grid_ain_model* ain, struct grid_led_model* led, struct grid_ui_model* ui) {
 
+  grid_ain_init(ain, 5, 4);
   grid_led_init(led, 81, grid_module_zona_led_is_alert_all);
   grid_led_lookup_alloc_multi(led, 0, 81, (uint8_t[81]){R0, R1, R2, R3, R4, R5, R6, R7, R8});
 

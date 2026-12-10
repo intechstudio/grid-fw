@@ -5,6 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "grid_ain.h"
 #include "grid_lua_api.h"
 #include "grid_math.h"
 #include "grid_platform.h"
@@ -123,7 +124,12 @@ void grid_ui_touch_state_reset(struct grid_ui_touch_state* state) {
   state->a_max = 127;
 }
 
-void grid_ui_touch_state_init(struct grid_ui_touch_state* state, uint8_t adc_bit_depth) { state->adc_bit_depth = adc_bit_depth; }
+void grid_ui_touch_state_init(struct grid_ui_touch_state* state, uint8_t adc_bit_depth) {
+
+  state->adc_bit_depth = adc_bit_depth;
+
+  grid_cal_leddiv_init(&state->leddiv, 4);
+}
 
 bool grid_ui_touch_state_any(struct grid_ui_touch_state* state) {
 
@@ -154,6 +160,8 @@ void grid_ui_touch_store_input(struct grid_ui_touch_state* state, struct touchin
 
   struct grid_ui_element* ele = state->parent;
 
+  grid_ain_add_sample(&grid_ain_state, info.id, info.a, 8, 8);
+
   int32_t tmin[3] = {state->x_min, state->y_min, state->a_min};
   int32_t tmax[3] = {state->x_max, state->y_max, state->a_max};
   uint8_t bits[3] = {state->adc_bit_depth, state->adc_bit_depth, 8};
@@ -164,7 +172,11 @@ void grid_ui_touch_store_input(struct grid_ui_touch_state* state, struct touchin
     int32_t min = MIN(tmin[i], tmax[i]);
     int32_t max = MAX(tmin[i], tmax[i]);
 
-    new[i] = lerp(min, max + 1, new[i] / (double)(1 << bits[i]));
+    if (i < 2) {
+      new[i] = lerp(min, max + 1, new[i] / (double)(1 << bits[i]));
+    } else {
+      new[i] = grid_ain_get_average_scaled(&grid_ain_state, info.id, 8, 8, min, max);
+    }
 
     new[i] = clampi32(new[i], min, max);
 
